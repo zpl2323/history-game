@@ -1,0 +1,16 @@
+{
+  "name": "history-server",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "WebSocket authoritative server for history multiplayer",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
