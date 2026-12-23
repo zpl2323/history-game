@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>他的故事 History · 兵棋试玩</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- 大厅 -->
+    <div id="screen-lobby" class="screen active">
+      <div class="lobby-card">
+        <div class="brand">
+          <div class="brand-hex">⚔</div>
+          <h1>他的故事 <span>History</span></h1>
+          <p>明亮 · 轻松 · 可爱的多人六角兵棋</p>
+        </div>
+        <div class="lobby-body">
+          <div class="lobby-col">
+            <h3>进入游戏</h3>
+            <label>你的昵称</label>
+            <input id="nickname" placeholder="请输入昵称" />
+            <div class="btn-row">
+              <button id="btn-create" class="btn primary">创建房间</button>
+              <button id="btn-join" class="btn">加入房间</button>
+            </div>
+            <div class="join-row">
+              <div>
+                <label>6 位房间号</label>
+                <input id="join-code" placeholder="6 位房间号" />
+              </div>
+              <div>
+                <label>密码（可选）</label>
+                <input id="join-pass" placeholder="房间密码" />
+              </div>
+            </div>
+            <div class="create-opts">
+              <label>房间密码（可选）</label>
+              <input id="create-pass" placeholder="留空则无密码" />
+            </div>
+            <div class="sandbox-box">
+              <h3>单人沙盒（快速试玩）</h3>
+              <p>一人操控全部玩家，可测试所有功能。</p>
+              <label>人数</label>
+              <select id="sandbox-count">
+                <option value="4" selected>4 人</option>
+                <option value="5">5 人</option>
+                <option value="6">6 人</option>
+                <option value="7">7 人</option>
+                <option value="8">8 人</option>
+              </select>
+              <div class="btn-row">
+                <button id="btn-sandbox" class="btn accent">开始沙盒</button>
+              </div>
+            </div>
+          </div>
+          <div class="lobby-col">
+            <h3>公开房间</h3>
+            <div id="room-list" class="room-list"></div>
+            <div class="btn-row">
+              <button id="btn-refresh" class="btn ghost">刷新列表</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 房间 -->
+    <div id="screen-room" class="screen">
+      <div class="room-card">
+        <h2>房间 <span id="room-code" class="code">------</span></h2>
+        <p class="muted">把房间号发给好友，在同一浏览器不同标签页打开即可加入。</p>
+        <div id="room-players" class="room-players"></div>
+        <div id="room-status" class="room-status"></div>
+        <div class="btn-row">
+          <button id="btn-ready" class="btn">准备</button>
+          <button id="btn-start" class="btn primary" disabled>开始游戏</button>
+          <button id="btn-leave" class="btn ghost">离开</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏 -->
+    <div id="screen-game" class="screen">
+      <header class="game-top">
+        <div class="top-left">
+          <span class="logo">他的故事 History</span>
+          <span id="turn-badge" class="badge"></span>
+          <span id="phase-badge" class="badge phase"></span>
+          <span id="identity-card"></span>
+        </div>
+        <div class="top-right">
+          <button id="btn-next-phase" class="btn small">推进阶段</button>
+          <button id="btn-debug" class="btn small ghost">调试面板</button>
+          <button id="btn-exit" class="btn small ghost">退出</button>
+        </div>
+      </header>
+      <div class="game-layout">
+        <aside class="panel left-panel">
+          <div class="panel-section">
+            <h4>玩家 / 身份</h4>
+            <div id="turn-indicator" class="turn-indicator"></div>
+            <div id="players-list" class="players-list"></div>
+          </div>
+          <div class="panel-section">
+            <h4>资源</h4>
+            <div id="resources" class="resources"></div>
+          </div>
+        </aside>
+        <main class="map-wrap">
+          <div id="hint" class="hint"></div>
+          <button id="btn-panel-toggle" title="信息面板">☰</button>
+          <div class="zoom-controls">
+            <button id="zoom-in" title="放大">＋</button>
+            <button id="zoom-out" title="缩小">－</button>
+            <button id="zoom-fit" title="适应">⤢</button>
+          </div>
+          <svg id="board" class="board"></svg>
+          <div id="unit-menu" class="unit-menu hidden"></div>
+        </main>
+        <aside class="panel right-panel">
+          <div class="panel-section">
+            <h4>选中单位</h4>
+            <div id="unit-info" class="unit-info"></div>
+          </div>
+          <div class="panel-section">
+            <h4>命令</h4>
+            <div id="commands" class="commands"></div>
+          </div>
+          <div class="panel-section">
+            <h4>战报</h4>
+            <div id="log" class="log"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="modal-skill" class="modal hidden">
+      <div class="modal-card">
+        <h2>选择技能</h2>
+        <p class="muted">从 3 个候选中选择 1 个，第二个将自动从剩余技能池随机获得。</p>
+        <div id="skill-options" class="skill-options"></div>
+      </div>
+    </div>
+
+    <div id="modal-result" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="result-title">对局结束</h2>
+        <div id="result-body"></div>
+        <div class="btn-row"><button id="btn-result-close" class="btn primary">查看棋盘</button></div>
+      </div>
+    </div>
+
+    <aside id="debug-panel" class="debug-panel hidden">
+      <div class="debug-head"><strong>调试面板</strong><button id="btn-debug-close" class="btn small ghost">×</button></div>
+      <div id="debug-actions" class="debug-actions"></div>
+    </aside>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
